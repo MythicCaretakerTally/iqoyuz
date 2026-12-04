@@ -1,0 +1,116 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[tasks.test]
+description = "Run unit and app tests"
+run = "./scripts/test.sh"
+
+[tasks."test:opencode"]
+description = "Test OpenCode plugin and installer (Node.js 22.18+)"
+run = "node --test Tests/run-opencode-tests.ts"
+
+[tasks."test:pi"]
+description = "Test the Pi extension (Node.js 22.18+)"
+run = "node --test Tests/run-pi-tests.ts"
+
+[tasks."test:agy"]
+description = "Test the Antigravity hook installer (Python 3, temp dirs only)"
+run = "python3 Tests/test_agy_hooks.py"
+
+[tasks.e2e]
+description = "Run local-mock E2E suites for all 5 agents"
+depends = ["e2e:agy", "e2e:claude", "e2e:codex", "e2e:opencode", "e2e:pi"]
+
+[tasks."e2e:agy"]
+description = "Run local-mock E2E suite against installed agy CLI"
+run = "python3 scripts/e2e/run_agy.py"
+
+[tasks."e2e:claude"]
+description = "Run local-mock E2E suite against installed claude CLI"
+run = "python3 scripts/e2e/run_claude.py"
+
+[tasks."e2e:codex"]
+description = "Run local-mock E2E suite against installed codex CLI"
+run = "python3 scripts/e2e/run_codex.py"
+
+[tasks."e2e:opencode"]
+description = "Run local-mock E2E suite against installed opencode CLI"
+run = "python3 scripts/e2e/run_opencode.py"
+
+[tasks."e2e:pi"]
+description = "Run local-mock E2E suite against installed pi CLI"
+run = "python3 scripts/e2e/run_pi.py"
+
+[tasks."test:claude"]
+description = "Test the Claude Code hook installer (Python 3, temp dirs only)"
+run = "python3 Tests/test_claude_hooks.py"
+
+[tasks."test:codex"]
+description = "Test Codex hook installer (Python 3, temp dirs only)"
+run = "python3 Tests/test_codex_hooks.py"
+
+[tasks."install:codex"]
+description = "Manage only Codex hooks (pass --dry-run to preview)"
+run = "python3 hooks/install-codex-hooks.py"
+
+[tasks."remove:codex"]
+description = "Remove only AgentStatus Codex handlers"
+run = "python3 hooks/install-codex-hooks.py --remove"
+
+[tasks.coverage]
+description = "Run tests with llvm-cov coverage report"
+run = "./scripts/test.sh --coverage"
+
+[tasks.build]
+description = "Build AgentStatus.app and CLI into ./dist"
+run = "./scripts/build-app.sh"
+
+[tasks.install]
+description = "Build and install app, CLI, and auto-detected hooks"
+run = "./scripts/install.sh"
+
+[tasks."install:no-hooks"]
+description = "Build and install app and CLI only (skip all hooks)"
+run = "./scripts/install.sh --no-hooks"
+
+[tasks."install:all-hooks"]
+description = "Build and install app, CLI, and all supported agent hooks"
+run = "./scripts/install.sh --all-hooks"
+
+[tasks."install:opencode"]
+description = "Install only the OpenCode plugin (requires existing CLI)"
+run = "./scripts/install-opencode-plugin.sh"
+
+[tasks."remove:opencode"]
+description = "Remove only the OpenCode plugin"
+run = "./scripts/install-opencode-plugin.sh --remove"
+
+[tasks."install:claude"]
+description = "Add AgentStatus hooks to ~/.claude/settings.json (pass --dry-run to preview)"
+run = "python3 hooks/install-claude-hooks.py"
+
+[tasks."remove:claude"]
+description = "Remove only the AgentStatus hooks from ~/.claude/settings.json"
+run = "python3 hooks/install-claude-hooks.py --remove"
+
+[tasks.uninstall]
+description = "Remove app, CLI, LaunchAgent, and hooks"
+run = "./scripts/uninstall.sh"
+
+[tasks."uninstall:purge"]
+description = "Uninstall everything and delete saved preferences"
+run = "./scripts/uninstall.sh --purge-prefs"
+
+[tasks.format]
+description = "Format Swift files in place (swift format)"
+run = "swift format --in-place --configuration .swift-format -r Sources Tests"
+
+[tasks.lint]
+description = "Check Swift formatting and style strictly"
+run = "swift format lint --strict --configuration .swift-format -r Sources Tests"
+
+[tasks.ci]
+description = "Run lint, coverage, and build (matches CI)"
+depends = ["lint", "coverage", "build"]
+
+[tasks.clean]
+description = "Remove build artifacts (.build, .build-swiftc, dist)"
+run = "rm -rf .build .build-swiftc dist"
